@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiblioTech - Kütüphaneniz</title>
+    <link rel="stylesheet" href="css/user.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="js/themer.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="logo">BiblioTech</div>
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Kütüphanenizde arayın...">
+        </div>
+        <nav>
+            <div class="social-links">
+                <a href="#" target="_blank" title="Discord"><i class="fab fa-discord"></i></a>
+                <a href="#" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" target="_blank" title="X (Twitter)"><i class="fab fa-twitter"></i></a>
+            </div>
+            <div class="nav-separator"></div>
+            <div class="user-profile" id="profile-button">
+                <div class="profile-avatar-container">
+                    <img id="profile-avatar" src="https://i.imgur.com/39h2k2s.png" alt="Profil">
+                    <div id="role-badge-container" class="role-badge-container">
+                        <span id="role-badge-icon" class="role-badge-icon fas"></span>
+                        <span id="role-badge-text" class="role-badge-text"></span>
+                    </div>
+                </div>
+                <span id="profile-nickname">Kullanıcı</span>
+            </div>
+            <a href="#" id="logout" class="logout-btn">Çıkış Yap</a>
+        </nav>
+    </header>
+
+    <main class="book-gallery-container">
+        <div id="homepage-content"></div>
+    </main>
+
+    <section id="chapter-view" class="hidden">
+        <div class="chapter-view-header">
+            <button id="back-to-gallery-btn"><i class="fas fa-arrow-left"></i> Serilere Geri Dön</button>
+        </div>
+        <div class="series-info-container">
+            <img id="series-cover-img" src="" alt="Seri Kapağı">
+            <div class="series-details">
+                <div class="series-title-author">
+                    <h1 id="series-title-text"></h1>
+                    <p id="series-author-text"></p>
+                </div>
+                <div class="series-description">
+                    <h3>Konu</h3>
+                    <p id="series-description-text"></p>
+                    <button id="toggle-description-btn" class="toggle-description-btn">
+                        Daha Fazla Oku <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="chapter-list-container">
+            <h2>Bölümler</h2>
+            <ul id="chapter-list"></ul>
+        </div>
+    </section>
+
+    <div id="profileModal" class="modal-overlay">
+        <div class="modal-content profile-modal-content">
+            <span class="close-button" id="close-profile-modal">&times;</span>
+            <h2>Profili Düzenle</h2>
+            <form id="profileForm">
+                <div class="pfp-upload-section">
+                    <div class="pfp-preview"><img id="pfp-preview-img" src="https://i.imgur.com/39h2k2s.png" alt="Profil Önizleme"></div>
+                    <label for="pfp-input" class="file-upload-label">Fotoğraf Değiştir</label>
+                    <input type="file" id="pfp-input" accept="image/png, image/jpeg">
+                </div>
+                <div class="form-group"><label for="nickname-input">Takma Ad</label><input type="text" id="nickname-input" required></div>
+                <div class="form-group"><label for="email-input">E-posta Adresi</label><input type="email" id="email-input" required></div>
+                <button type="submit" id="save-profile-btn" class="btn-primary">Değişiklikleri Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="readerModal" class="reader-modal">
+        <div class="reader-header">
+            <div class="reader-info"><h2 id="readerBookTitle"></h2><p id="readerBookAuthor"></p></div>
+            <div class="reader-toolbar">
+                <div class="chapter-nav" id="top-chapter-nav"><button id="top-prev-chapter" title="Önceki Bölüm"><i class="fas fa-chevron-left"></i> Önceki</button><button id="top-next-chapter" title="Sonraki Bölüm">Sonraki <i class="fas fa-chevron-right"></i></button></div>
+                <div class="toolbar-separator"></div>
+                <button id="zoom-out" title="Uzaklaştır"><i class="fas fa-search-minus"></i></button><button id="zoom-in" title="Yakınlaştır"><i class="fas fa-search-plus"></i></button>
+                <div class="toolbar-separator"></div>
+                <div class="theme-controls"><button id="theme-dark" class="theme-btn active" title="Koyu Tema"><i class="fas fa-moon"></i></button><button id="theme-sepia" class="theme-btn" title="Sepya Tema"><i class="fas fa-leaf"></i></button><button id="theme-light" class="theme-btn" title="Açık Tema"><i class="fas fa-sun"></i></button></div>
+            </div>
+            <button class="close-reader" title="Kapat">&times;</button>
+        </div>
+        <div class="reader-main-content">
+            <div class="pdf-viewer-container" id="pdf-viewer-container"><div id="loader" class="loader"><div class="spinner"></div><span>Bölüm Yükleniyor...</span></div></div>
+            <section id="comment-section"><div class="comment-section-content"><h3><i class="fas fa-comments"></i> Bölüm Yorumları</h3><div class="comment-form-container"><img id="comment-user-avatar" src="https://i.imgur.com/39h2k2s.png" alt="Avatar"><form id="comment-form"><textarea id="comment-textarea" placeholder="Bu bölüm hakkında bir yorum yaz..." required></textarea><div class="comment-form-actions"><div class="spoiler-checkbox-wrapper"><input type="checkbox" id="spoiler-checkbox"><label for="spoiler-checkbox">Spoiler içeriyor</label></div><button type="submit">Gönder <i class="fas fa-paper-plane"></i></button></div></form></div><div id="comments-list"></div></div></section>
+            <div class="chapter-nav" id="bottom-chapter-nav"><button id="bottom-prev-chapter" title="Önceki Bölüm"><i class="fas fa-chevron-left"></i> Önceki</button><button id="bottom-next-chapter" title="Sonraki Bölüm">Sonraki <i class="fas fa-chevron-right"></i></button></div>
+        </div>
+    </div>
+
+    <div id="alertModal" class="modal-overlay">
+        <div class="modal-content alert-modal-content">
+            <div class="alert-icon-container"><i id="alert-icon" class="fas fa-lock"></i></div>
+            <h2 id="alert-title"></h2><p id="alert-message"></p>
+            <button id="close-alert-modal" class="btn-primary">Anladım</button>
+        </div>
+    </div>
+
+    <script src="js/db.js"></script>
+    <script src="js/user.js"></script>
+</body>
+</html>
